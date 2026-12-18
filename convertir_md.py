@@ -30,6 +30,10 @@ def a_markdown(paginas: list[str]) -> str:
     return "\n\n".join(salida) + "\n"
 
 
+def secciones(texto: str) -> list[str]:
+    return [s for s in re.split(r"\n\n(?=## )", texto.strip()) if s]
+
+
 def convertir(ruta: Path = PDF) -> str:
     texto = a_markdown(cargar_paginas(ruta))
     ruta.with_suffix(".md").write_text(texto, encoding="utf-8")
