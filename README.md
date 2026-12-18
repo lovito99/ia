@@ -1,6 +1,60 @@
 # Comparación de seis métodos de fragmentación para RAG
 
-El experimento mide qué método permite recuperar mejor las indicaciones de una clínica. Parte de un PDF de una página, lo convierte a Markdown y busca la evidencia de diez preguntas. Evalúa la recuperación de pasajes antes de generar respuestas.
+El experimento mide qué método permite recuperar mejor las indicaciones de una clínica. Parte de un PDF de una página, lo convierte a Markdown y busca la evidencia de diez preguntas. MiniLM recupera los fragmentos. Opcionalmente, Llama redacta una respuesta para cada combinación de pregunta y método.
+
+## Abrir el panel de resultados
+
+Abre [RAG Lab](http://127.0.0.1:8765/). Si el navegador no conecta, ejecuta este comando desde la raíz del proyecto y deja la terminal abierta. Si el panel ya está activo, el comando muestra el enlace y termina.
+
+```bash
+.venv/bin/python panel.py
+```
+
+El panel lee SQLite en modo de solo lectura y funciona con Llama apagado. Para elegir otro puerto usa `--puerto 8766`. Si la base está vacía, ejecuta un experimento en otra terminal. Actualiza la página después de cada ejecución.
+
+- **Resumen** compara los seis métodos. El histograma agrupa en intervalos de 0,05 las similitudes de los tres primeros resultados de cada pregunta. Puedes filtrar por método y ordenar la tabla.
+- **Respuestas** muestra la referencia del PDF, el texto generado por cada modelo y los tres fragmentos recuperados. Selecciona una pregunta o usa las flechas. Las respuestas pueden contener errores incluso si se recuperó la referencia completa.
+- **Historial** compara las últimas doce ejecuciones en el gráfico y permite abrir cualquier ejecución de la tabla. El histograma corresponde a la ejecución seleccionada. Los tiempos excluyen la generación de texto.
+- **Exportar CSV** descarga las métricas de la ejecución, las respuestas de todas las preguntas para los métodos visibles o las métricas históricas, según la vista.
+
+## Generar respuestas y guardarlas en SQLite
+
+Con MiniLM instalado, ejecuta estos comandos para generar 60 respuestas con el modelo local configurado. El proceso puede tardar varios minutos en CPU.
+
+```bash
+systemctl --user start llama-local
+curl -fs --retry 10 --retry-connrefused --retry-delay 1 http://127.0.0.1:8080/health
+.venv/bin/python main.py --respuestas
+```
+
+Para evaluar solo la recuperación, usa `.venv/bin/python main.py`. Ambos modos añaden una ejecución a `resultados/historial.sqlite3`. La primera vez también se importa el resultado anterior si existen `metricas.csv` y `detalle.json`. La fecha importada procede de la modificación del JSON. Si falla la generación, se conserva la última ejecución completa.
+
+El botón **Parámetros** muestra los valores guardados para la ejecución seleccionada. Edita [parametros.json](parametros.json) antes de correr otra prueba.
+
+| Parámetro | Valor inicial | Uso |
+|---|---|---|
+| `tamano` | 500 | Máximo de caracteres por fragmento. Cada método debe obtener al menos tres fragmentos. |
+| `solapamiento` | 50 | Caracteres compartidos en el método fijo con solapamiento y límite del recursivo. Debe ser inferior al tamaño. |
+| `umbral` | 0.35 | Similitud mínima para unir bloques en los métodos semántico e híbrido. |
+| `generacion.modelos` | `["llama-3.2-1b"]` | Identificadores disponibles en el mismo servidor local, consultables en `/v1/models`. |
+| `generacion.puerto` | 8080 | Puerto de la API local en 127.0.0.1. |
+| `generacion.fragmentos` | 3 | De uno a tres fragmentos enviados por pregunta. La referencia de evaluación se mantiene separada. |
+| `generacion.temperatura` | 0 | Controla la variación de las respuestas. |
+| `generacion.max_tokens` | 96 | Límite de salida por respuesta. |
+| `generacion.instruccion` | Texto en español | Mensaje de sistema para el generador. |
+
+Python incluye el módulo `sqlite3`. Para consultar directamente las respuestas desde la terminal de este equipo, usa el cliente instalado en `~/bin/sqlite3`.
+
+```bash
+sqlite3 -header -column resultados/historial.sqlite3 "
+SELECT ejecucion, modelo, metodo, count(*) AS respuestas
+FROM respuestas
+GROUP BY ejecucion, modelo, metodo
+ORDER BY ejecucion DESC, modelo, metodo;"
+```
+
+La base guarda los parámetros en `ejecuciones`, los fragmentos y métricas en `metodos`, las preguntas y evidencias en `consultas` y el texto generado en `respuestas`. Para relacionar cada pregunta con su respuesta, une las dos últimas tablas con `USING (ejecucion, metodo, numero)`. El directorio `resultados/` está excluido de Git. Conserva una copia de la base si necesitas trasladar el historial.
+
 
 ## Llama 3.2 1B desde la terminal
 
@@ -80,7 +134,7 @@ Cada ejecución vuelve a generar `ins_pacientes.md` y los tres archivos locales 
 
 ## Cómo se forman los fragmentos
 
-Los seis métodos reciben el mismo Markdown y un límite de 500 caracteres. El conversor está adaptado al título duplicado y los apartados numerados de este PDF.
+Con los parámetros iniciales, los seis métodos reciben el mismo Markdown y un límite de 500 caracteres. El conversor está adaptado al título duplicado y los apartados numerados de este PDF.
 
 | Método | Regla de corte |
 |---|---|

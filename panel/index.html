@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>RAG Lab · Evaluación de recuperación</title>
+    <link rel="icon" href="marca.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="estilos.css" />
+    <script type="module" src="panel.js"></script>
+  </head>
+  <body>
+    <header>
+      <div class="wrap top">
+        <a href="#resumen" class="brand"><img src="marca.svg" alt="" width="36" height="36" />RAG Lab</a>
+        <nav aria-label="Secciones">
+          <a href="#resumen"
+            ><svg aria-hidden="true"><use href="iconos.svg#layout-dashboard" /></svg>Resumen</a
+          >
+          <a href="#respuestas"
+            ><svg aria-hidden="true"><use href="iconos.svg#messages-square" /></svg>Respuestas</a
+          >
+          <a href="#historial"
+            ><svg aria-hidden="true"><use href="iconos.svg#rotate-ccw-clock" /></svg>Historial</a
+          >
+        </nav>
+        <div class="tools">
+          <a class="pdf" href="ins_pacientes.pdf" target="_blank" rel="noopener">
+            <svg aria-hidden="true"><use href="iconos.svg#file-text" /></svg>ins_pacientes.pdf
+            <svg aria-hidden="true"><use href="iconos.svg#arrow-up-right" /></svg>
+          </a>
+          <button
+            class="help"
+            title="Guía de métricas"
+            aria-label="Guía de métricas"
+            data-dialog="ayuda"
+          >
+            <svg aria-hidden="true"><use href="iconos.svg#circle-question-mark" /></svg>
+          </button>
+        </div>
+      </div>
+    </header>
+    <main class="wrap" id="principal">
+      <div id="estado" role="status">Cargando resultados…</div>
+      <div id="encabezado"></div>
+      <div id="vista"></div>
+    </main>
+    <dialog id="ayuda" aria-labelledby="titulo-ayuda">
+      <div class="section-title">
+        <h2 id="titulo-ayuda">Guía de métricas</h2>
+        <form method="dialog">
+          <button aria-label="Cerrar">
+            <svg aria-hidden="true"><use href="iconos.svg#x" /></svg>
+          </button>
+        </form>
+      </div>
+      <p>
+        MiniLM ordena los fragmentos del PDF por similitud con la pregunta. Los aciertos miden si se
+        recuperó la evidencia completa. La calidad de la respuesta generada se revisa por separado.
+      </p>
+      <dl>
+        <dt>Hit@1 y Hit@3</dt>
+        <dd>
+          Porcentaje de preguntas con la evidencia en el primer fragmento o entre los tres primeros,
+          respectivamente.
+        </dd>
+        <dt>Precisión@3</dt>
+        <dd>
+          Proporción de los tres primeros fragmentos que contienen la evidencia completa, promediada
+          entre preguntas.
+        </dd>
+        <dt>MRR</dt>
+        <dd>
+          Promedio del inverso de la primera posición con evidencia. Si falta, la pregunta aporta cero.
+        </dd>
+        <dt>Integridad</dt>
+        <dd>Porcentaje de apartados del PDF conservados completos en algún fragmento.</dd>
+        <dt>Similitud coseno</dt>
+        <dd>
+          Valor entre −1 y 1. Cuanto mayor es el valor, más próximos son los vectores del fragmento y de
+          la pregunta.
+        </dd>
+        <dt>Tiempo</dt>
+        <dd>
+          Milisegundos de fragmentación, indexación y búsqueda. Excluye la carga de MiniLM y la
+          generación de respuestas.
+        </dd>
+      </dl>
+    </dialog>
+    <dialog id="parametros" aria-labelledby="titulo-parametros"></dialog>
+  </body>
+</html>

@@ -1,14 +1,14 @@
 """Resumen legible de una ejecución a partir de los resultados de búsqueda."""
 
 
-def informe(filas, detalles):
+def informe(filas, detalles, tamano=500):
     nombres = [f["metodo"] for f in filas]
     consultas = detalles[nombres[0]]["consultas"]
     lineas = [
         "# Comparación de métodos de fragmentación",
         "",
         f"Se evaluaron {len(consultas)} preguntas sobre las indicaciones de la Clínica Medisur.",
-        "Cada método usa el mismo Markdown, un máximo de 500 caracteres y el mismo modelo multilingüe.",
+        f"Cada método usa el mismo Markdown, un máximo de {tamano} caracteres y el mismo modelo multilingüe.",
         "",
         "## Recuperación y conservación de apartados",
         "",

@@ -1,0 +1,13 @@
+{
+  "tamano": 500,
+  "solapamiento": 50,
+  "umbral": 0.35,
+  "generacion": {
+    "modelos": ["llama-3.2-1b"],
+    "puerto": 8080,
+    "fragmentos": 3,
+    "temperatura": 0,
+    "max_tokens": 96,
+    "instruccion": "Eres un asistente de lectura. Responde brevemente en español según el texto proporcionado. Usa la información exacta que aparece en el texto."
+  }
+}
