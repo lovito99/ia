@@ -1,0 +1,42 @@
+[
+  {
+    "pregunta": "¿En qué condiciones debe estar la orden médica que llevo?",
+    "evidencia": "Traer su orden médica original y legible."
+  },
+  {
+    "pregunta": "¿Con qué anticipación debo llegar a mi turno?",
+    "evidencia": "Llegar al menos 15 minutos antes del horario asignado para su turno."
+  },
+  {
+    "pregunta": "¿Qué accesorios debo evitar llevar al estudio?",
+    "evidencia": "Evite traer joyas, relojes o accesorios metálicos"
+  },
+  {
+    "pregunta": "¿Qué debo avisar al personal si sospecho que estoy embarazada o tengo un implante?",
+    "evidencia": "Informe al personal si está embarazada, sospecha de estarlo, o si utiliza dispositivos como marcapasos o implantes."
+  },
+  {
+    "pregunta": "¿Cuántas personas pueden acompañarme si lo necesito?",
+    "evidencia": "se permite un solo acompañante por paciente"
+  },
+  {
+    "pregunta": "¿Qué debo hacer con mi celular en el área de estudio?",
+    "evidencia": "mantenga su teléfono móvil en silencio o apagado dentro de las áreas de estudio"
+  },
+  {
+    "pregunta": "¿Dónde consulto cómo prepararme antes de la cita?",
+    "evidencia": "puede consultar las preparaciones específicas en nuestro sitio web o llamando a nuestra línea de atención."
+  },
+  {
+    "pregunta": "¿Cuál es el plazo mínimo para cancelar o cambiar una cita?",
+    "evidencia": "Si necesita cancelar o reprogramar su cita, hágalo con al menos 24 horas de anticipación."
+  },
+  {
+    "pregunta": "¿Durante cuánto tiempo debo usar barbijo en la clínica?",
+    "evidencia": "Use barbijo en todo momento mientras permanezca en nuestras instalaciones."
+  },
+  {
+    "pregunta": "¿Por qué dos medios puedo enviar mis comentarios a la clínica?",
+    "evidencia": "caja de sugerencias ubicada en recepción o a través de nuestro correo electrónico: contacto@medisur.com.ar"
+  }
+]
