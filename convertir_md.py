@@ -12,7 +12,9 @@ PDF = BASE / "ins_pacientes.pdf"
 def cargar_paginas(ruta: Path = PDF) -> list[str]:
     paginas = [p.extract_text(extraction_mode="layout") for p in PdfReader(ruta).pages]
     if not paginas or any(not p.strip() for p in paginas):
-        raise ValueError("El PDF tiene páginas sin texto extraíble. Comprueba si requiere OCR.")
+        raise ValueError(
+            "El PDF tiene páginas sin texto extraíble. Comprueba si requiere OCR."
+        )
     return paginas
 
 

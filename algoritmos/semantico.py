@@ -16,5 +16,7 @@ def agrupar(unidades, codificar, tamano, umbral):
     return grupos
 
 
-def semantico(texto: str, codificar, tamano: int = 500, umbral: float = 0.35) -> list[str]:
+def semantico(
+    texto: str, codificar, tamano: int = 500, umbral: float = 0.35
+) -> list[str]:
     return agrupar(oracion(texto, tamano), codificar, tamano, umbral)

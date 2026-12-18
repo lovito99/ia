@@ -13,6 +13,7 @@ from algoritmos.semantico import semantico
 from convertir_md import BASE, convertir
 from embeddings import MODELO, Embeddings
 from evaluacion import evaluar, medir_fragmentos, normalizar
+from informe import informe
 
 SALIDA = BASE / "resultados"
 
@@ -54,13 +55,16 @@ def comparar(texto, preguntas, modelo):
             "corte_ms": (corte - inicio) * 1000,
             "indexacion_y_busqueda_ms": (fin - corte) * 1000,
         }
-        filas.append({k: round(v, 5) if isinstance(v, float) else v for k, v in fila.items()})
+        filas.append(
+            {k: round(v, 5) if isinstance(v, float) else v for k, v in fila.items()}
+        )
         detalles[nombre] = {"fragmentos": fragmentos, "consultas": casos}
     return filas, detalles
 
 
 def guardar(filas, detalles, destino=SALIDA):
     destino.mkdir(exist_ok=True)
+    (destino / "resumen.md").write_text(informe(filas, detalles), encoding="utf-8")
     with (destino / "metricas.csv").open("w", encoding="utf-8", newline="") as archivo:
         tabla = csv.DictWriter(archivo, fieldnames=filas[0].keys())
         tabla.writeheader()
@@ -76,10 +80,14 @@ def main():
     print(f"Modelo local: {MODELO} · {len(preguntas)} preguntas")
     filas, detalles = comparar(texto, preguntas, Embeddings())
     guardar(filas, detalles)
-    print(f"{'Método':20} {'Chunks':>6} {'Hit@1':>7} {'Hit@3':>7} {'P@3':>7} {'MRR':>7} {'Íntegras':>9}")
+    print(
+        f"{'Método':20} {'Chunks':>6} {'Hit@1':>7} {'Hit@3':>7} {'P@3':>7} {'MRR':>7} {'Íntegras':>9}"
+    )
     for f in filas:
-        print(f"{f['metodo']:20} {f['fragmentos']:6} {f['hit_1']:7.0%} {f['hit_3']:7.0%} "
-              f"{f['precision_3']:7.1%} {f['mrr']:7.3f} {f['integridad']:9.1%}")
+        print(
+            f"{f['metodo']:20} {f['fragmentos']:6} {f['hit_1']:7.0%} {f['hit_3']:7.0%} "
+            f"{f['precision_3']:7.1%} {f['mrr']:7.3f} {f['integridad']:9.1%}"
+        )
     print(f"Resultados en {SALIDA}")
 
 

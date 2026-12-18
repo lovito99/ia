@@ -3,7 +3,6 @@
 from algoritmos.recursivo import recursivo
 from convertir_md import PDF, convertir
 
-
 if __name__ == "__main__":
     fragmentos = recursivo(convertir(), tamano=500, solapamiento=50)
     print(f"{PDF.name} · {len(fragmentos)} fragmentos")

@@ -4,7 +4,9 @@ from .recursivo import recursivo
 from .semantico import agrupar
 
 
-def hibrido(texto: str, codificar, tamano: int = 500, umbral: float = 0.35) -> list[str]:
+def hibrido(
+    texto: str, codificar, tamano: int = 500, umbral: float = 0.35
+) -> list[str]:
     """Prioriza secciones, subdivide las largas y agrupa por afinidad."""
     unidades = []
     for seccion in secciones(texto):

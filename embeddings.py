@@ -29,7 +29,9 @@ class Embeddings:
         # Una entrada sin relleno permite promediar todos sus tokens.
         tokens = self.tokenizador.encode(texto)
         if len(tokens.ids) > 512:
-            raise ValueError("El fragmento supera los 512 tokens. Reduce el tamaño de corte.")
+            raise ValueError(
+                "El fragmento supera los 512 tokens. Reduce el tamaño de corte."
+            )
         entradas = {
             "input_ids": np.array([tokens.ids], dtype=np.int64),
             "attention_mask": np.array([tokens.attention_mask], dtype=np.int64),

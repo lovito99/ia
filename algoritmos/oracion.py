@@ -17,5 +17,7 @@ def oracion(texto: str, tamano: int = 500) -> list[str]:
             frases = re.split(r"(?<=[.!?])\s+|\n\n", seccion)
         for frase in frases:
             if frase:
-                partes.extend(recursivo(frase, tamano, 0) if len(frase) > tamano else [frase])
+                partes.extend(
+                    recursivo(frase, tamano, 0) if len(frase) > tamano else [frase]
+                )
     return partes
