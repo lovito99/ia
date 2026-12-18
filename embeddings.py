@@ -1,5 +1,8 @@
 """Embeddings multilingües en CPU con el modelo cuantizado de MiniLM."""
 
+import os
+from pathlib import Path
+
 import numpy as np
 import onnxruntime as ort
 from huggingface_hub import hf_hub_download
@@ -7,12 +10,17 @@ from tokenizers import Tokenizer
 
 MODELO = "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2"
 REVISION = "e8f8c211226b894fcb81acc59f3b34ba3efd5f42"
+DIRECTORIO_MODELO = Path(
+    os.getenv("MINILM_DIR", f"~/ai/modelos/{MODELO.split('/')[-1]}")
+).expanduser()
 
 
 class Embeddings:
     def __init__(self):
         def descargar(archivo):
-            return hf_hub_download(MODELO, archivo, revision=REVISION)
+            return hf_hub_download(
+                MODELO, archivo, revision=REVISION, local_dir=DIRECTORIO_MODELO
+            )
 
         self.tokenizador = Tokenizer.from_file(descargar("tokenizer.json"))
         self.tokenizador.no_truncation()

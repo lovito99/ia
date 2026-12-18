@@ -2,7 +2,42 @@
 
 El experimento mide qué método permite recuperar mejor las indicaciones de una clínica. Parte de un PDF de una página, lo convierte a Markdown y busca la evidencia de diez preguntas. Evalúa la recuperación de pasajes antes de generar respuestas.
 
-## Ejecución
+## Llama 3.2 1B desde la terminal
+
+En este equipo puedes usar la API desde cualquier carpeta, sin activar `.venv` ni usar una clave.
+
+**1. Inicia el servidor** después de reiniciar el equipo o si lo detuviste.
+
+```bash
+systemctl --user start llama-local
+curl -fs --retry 10 --retry-connrefused --retry-delay 1 http://127.0.0.1:8080/health | jq -re .status || echo "Revisa el estado del servicio"
+```
+
+Cuando veas `ok`, puedes consultar el modelo en la misma terminal.
+
+**2. Haz una pregunta.** Cambia el texto de `content` para hacer otra consulta.
+
+```bash
+curl -fsS http://127.0.0.1:8080/v1/chat/completions --json '{
+  "model": "llama-3.2-1b",
+  "messages": [{"role": "user", "content": "¿Cuál es la capital del Perú? Responde solo con el nombre."}],
+  "temperature": 0
+}' | jq -r '.choices[0].message.content'
+```
+
+La respuesta esperada es `Lima`. Para ver el JSON completo, quita la parte que empieza con `| jq`. También puedes abrir el [chat local](http://127.0.0.1:8080/).
+
+**3. Detén el servidor** cuando termines.
+
+```bash
+systemctl --user stop llama-local
+```
+
+Si la API no responde, revisa el servicio con `systemctl --user status llama-local --no-pager`.
+
+## Ejecutar el experimento con MiniLM
+
+`main.py` evalúa la recuperación de fragmentos de forma independiente. Puedes ejecutarlo con Llama apagado. Las consultas a la API solo incluyen el texto que le envías.
 
 Desde la raíz del proyecto, prepara el entorno una sola vez con uv y Bash.
 
@@ -17,7 +52,27 @@ Si ya tienes el entorno instalado, ejecuta directamente el experimento.
 .venv/bin/python main.py
 ```
 
-El primer inicio descarga unos 122 MiB de Hugging Face para el modelo multilingüe MiniLM. La inferencia se ejecuta en CPU. El PDF y las preguntas se procesan localmente. Con el modelo en caché puedes ejecutar `HF_HUB_OFFLINE=1 .venv/bin/python main.py`.
+El primer inicio descarga unos 122 MiB de Hugging Face para el modelo multilingüe MiniLM. La inferencia se ejecuta en CPU. El PDF y las preguntas se procesan localmente. Una vez descargado el modelo, puedes ejecutar `HF_HUB_OFFLINE=1 .venv/bin/python main.py`.
+
+### Reutilizar MiniLM en otros proyectos
+
+El modelo se guarda fuera del repositorio en `~/ai/modelos/paraphrase-multilingual-MiniLM-L12-v2/`. La variable de entorno `MINILM_DIR` permite elegir otra carpeta para este proyecto.
+
+Desde cualquier proyecto con `tokenizers` y `onnxruntime` instalados, puedes cargar los mismos archivos directamente.
+
+```python
+from pathlib import Path
+from tokenizers import Tokenizer
+import onnxruntime as ort
+
+ruta = Path.home() / "ai" / "modelos" / "paraphrase-multilingual-MiniLM-L12-v2"
+tokenizador = Tokenizer.from_file(str(ruta / "tokenizer.json"))
+sesion = ort.InferenceSession(
+    str(ruta / "onnx/model_quint8_avx2.onnx"), providers=["CPUExecutionProvider"]
+)
+```
+
+Para obtener los mismos vectores de 384 dimensiones, sigue el ejemplo de [embeddings.py](embeddings.py), que promedia los vectores de los tokens sin relleno y normaliza el resultado.
 
 Abre [el resumen](resultados/resumen.md) en la vista previa de Markdown para comparar los métodos y consultar la posición de cada respuesta. [El CSV](resultados/metricas.csv) incluye tamaños y tiempos. [El detalle JSON](resultados/detalle.json) contiene los fragmentos, las referencias y los tres primeros resultados por consulta. Los números de fragmento empiezan en 1.
 
