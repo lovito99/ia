@@ -1,26 +1,10 @@
-# 0. Instalaciones:
-# pip install pypdf         # Permite leer y manipular archivos PDF
-#
-# pip install langchain_community   # Contiene herramientas, cargadores y componentes 
-#                             (ej: PyPDFLoader, Chroma, etc.)
-#
-# Se puede instalar ambos:
-# pip install pypdf langchain_community
-#
-#----------------------------------------
-# 1. Cargar un pdf
-#----------------------------------------
+"""Ejemplo 7. Cargar un PDF y ver los primeros 500 caracteres."""
 
-from langchain_community.document_loaders import PyPDFLoader
+from convertir_md import cargar_paginas
 
-# Ruta del archivo PDF (debe estar en la misma carpeta o usa la ruta completa)
-ruta_pdf = "ins_pacientes.pdf"
 
-# Cargar el PDF
-loader = PyPDFLoader(ruta_pdf)
-documentos = loader.load()
-
-# Mostrar cuántas páginas tiene y un fragmento
-print(f"\nSe cargaron {len(documentos)} páginas.")
-print("\nPrimera página:")
-print(documentos[0].page_content[:37])  # Muestra los primeros 500 caracteres de la primera página
+if __name__ == "__main__":
+    paginas = cargar_paginas()
+    print(f"Páginas cargadas: {len(paginas)}")
+    print("Primeros 500 caracteres sin limpiar:")
+    print(paginas[0][:500])
